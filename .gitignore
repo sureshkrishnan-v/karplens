@@ -1,0 +1,11 @@
+/bin/
+/karplens
+*.exe
+*.log
+*.out
+coverage.*
+.env*
+*kubeconfig*
+pricing-cache.json
+karplens-report-*.json
+.DS_Store

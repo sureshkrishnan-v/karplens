@@ -1,0 +1,68 @@
+apiVersion: krew.googlecontainertools.github.com/v1alpha2
+kind: Plugin
+metadata:
+  name: karplens
+spec:
+  version: v1.0.0
+  homepage: https://github.com/sureshkrishnan-v/karplens
+  shortDescription: Read-only Karpenter v1 debugger, drift analyzer, and FinOps TUI
+  description: |
+    karplens is a read-only CLI and terminal cockpit for debugging Karpenter v1
+    clusters across AWS EKS, EKS Auto Mode, Azure AKS NAP, and self-hosted
+    Kubernetes. It explains why nodes are not consolidating or rotating on drift,
+    why pods remain Pending against every NodePool, runs KARP001-KARP011 health
+    checks, and estimates compute spend and blocked consolidation savings using
+    only Kubernetes API get/list calls.
+  caveats: |
+    karplens requires only read-only (get/list) RBAC permissions and never
+    modifies cluster state. See deploy/rbac-readonly.yaml for the minimal
+    ClusterRole manifest.
+  platforms:
+    - selector:
+        matchLabels:
+          os: linux
+          arch: amd64
+      uri: https://github.com/sureshkrishnan-v/karplens/releases/download/v1.0.0/karplens_1.0.0_linux_amd64.tar.gz
+      sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+      bin: karplens
+      files:
+        - from: karplens
+          to: .
+        - from: LICENSE
+          to: .
+    - selector:
+        matchLabels:
+          os: linux
+          arch: arm64
+      uri: https://github.com/sureshkrishnan-v/karplens/releases/download/v1.0.0/karplens_1.0.0_linux_arm64.tar.gz
+      sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+      bin: karplens
+      files:
+        - from: karplens
+          to: .
+        - from: LICENSE
+          to: .
+    - selector:
+        matchLabels:
+          os: darwin
+          arch: amd64
+      uri: https://github.com/sureshkrishnan-v/karplens/releases/download/v1.0.0/karplens_1.0.0_darwin_amd64.tar.gz
+      sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+      bin: karplens
+      files:
+        - from: karplens
+          to: .
+        - from: LICENSE
+          to: .
+    - selector:
+        matchLabels:
+          os: darwin
+          arch: arm64
+      uri: https://github.com/sureshkrishnan-v/karplens/releases/download/v1.0.0/karplens_1.0.0_darwin_arm64.tar.gz
+      sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+      bin: karplens
+      files:
+        - from: karplens
+          to: .
+        - from: LICENSE
+          to: .

@@ -1,0 +1,48 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: karplens-readonly
+  labels:
+    app.kubernetes.io/name: karplens
+    app.kubernetes.io/component: rbac
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "pods", "events"]
+    verbs: ["get", "list"]
+  - apiGroups: ["policy"]
+    resources: ["poddisruptionbudgets"]
+    verbs: ["get", "list"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["nodes", "pods"]
+    verbs: ["get", "list"]
+  - apiGroups: ["karpenter.sh"]
+    resources: ["nodepools", "nodeclaims"]
+    verbs: ["get", "list"]
+  - apiGroups: ["karpenter.k8s.aws"]
+    resources: ["ec2nodeclasses"]
+    verbs: ["get", "list"]
+  - apiGroups: ["eks.amazonaws.com"]
+    resources: ["nodeclasses"]
+    verbs: ["get", "list"]
+  - apiGroups: ["karpenter.azure.com"]
+    resources: ["aksnodeclasses"]
+    verbs: ["get", "list"]
+---
+# Example ClusterRoleBinding — uncomment and set your user, group, or ServiceAccount:
+#
+# apiVersion: rbac.authorization.k8s.io/v1
+# kind: ClusterRoleBinding
+# metadata:
+#   name: karplens-readonly-binding
+# roleRef:
+#   apiGroup: rbac.authorization.k8s.io
+#   kind: ClusterRole
+#   name: karplens-readonly
+# subjects:
+#   - kind: User
+#     name: jane.doe@example.com
+#     apiGroup: rbac.authorization.k8s.io
+#   # Or bind to a ServiceAccount:
+#   # - kind: ServiceAccount
+#   #   name: karplens-viewer
+#   #   namespace: ops

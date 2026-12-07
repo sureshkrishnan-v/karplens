@@ -26,7 +26,19 @@
 
 ---
 
-Debugging Karpenter in production usually means stitching together `Node`, `NodeClaim`, `NodePool`, `EC2NodeClass` / `NodeClass` / `AKSNodeClass`, `Pod`, `PodDisruptionBudget`, `Event`, and `metrics.k8s.io` objects by hand. `karplens` loads a single read-only snapshot using standard Kubernetes `get`/`list` calls—**no controller logs, no cloud IAM credentials, and zero cluster mutations**—and tells you immediately why nodes aren't consolidating, why pods are `Pending`, what's blocking drift rotation, and how much money is trapped behind blockers.
+<p align="center">
+  <img src="docs/screenshots/top-overview.png" alt="karplens top — 3-pane Karpenter v1 cockpit (NodePools, Nodes, Overview Dossier)" width="100%" />
+</p>
+
+| Zoomed Pod Packing (`l` → `z` → `]`) | What-If Savings Simulator (`w`) | Doctor Health Checks (`4`) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/top-pods-zoom.png" alt="Zoomed Dossier Pods Table" /> | <img src="docs/screenshots/top-whatif.png" alt="What-If Consolidation Savings Simulator" /> | <img src="docs/screenshots/top-doctor.png" alt="Doctor KARP001-KARP011 Tab" /> |
+
+- **Zero Controller Logs**: Correlates `Node`, `NodeClaim`, `NodePool`, `NodeClass`, `Pod`, `PDB`, `Event`, and `metrics.k8s.io` via standard Kubernetes `get`/`list` calls.
+- **Zero Cluster Mutations**: 100% read-only; no cloud IAM credentials required.
+- **Instant Root Cause**: Pinpoints consolidation blockers, `Pending` pod rejections, drift rotation locks, and trapped monthly spend.
+
+---
 
 ## See It in Action
 
@@ -77,9 +89,6 @@ Summary: 4 PASS, 5 WARN, 2 FAIL
 
 </details>
 
-> [!TIP]
-> Want to preview the 3-pane interactive cockpit right away? Run `karplens top --demo` (no kubeconfig required). You can also record a 15-second terminal GIF with [`vhs`](https://github.com/charmbracelet/vhs) or `asciinema` and drop it at `docs/demo.gif`.
-
 ---
 
 ## Why `karplens`?
@@ -99,7 +108,8 @@ Summary: 4 PASS, 5 WARN, 2 FAIL
 
 ## 30-Second Quickstart
 
-Try the built-in synthetic Karpenter v1 cluster with zero kubeconfig required (remove `--demo` to target your active kubeconfig context, or pass `--kubeconfig` / `--context`):
+- **Built-in Demo**: Run with `--demo` (zero kubeconfig required).
+- **Live Cluster**: Omit `--demo` to use active kubeconfig, or pass `--kubeconfig` / `--context`.
 
 ```bash
 # 1. Launch the interactive 3-pane FinOps & diagnostics TUI
@@ -127,7 +137,7 @@ karplens why --demo ip-10-0-1-101.ec2.internal
 | `karplens pricing` | Inspect or refresh the local multi-cloud (AWS & Azure) instance pricing cache |
 | `karplens version` | Print version, commit, and build metadata |
 
-All diagnostic commands support `-o json` for scripting and CI pipelines.
+- **JSON Output**: Pass `-o json` on all diagnostic commands for scripting and CI pipelines.
 
 </details>
 
@@ -167,7 +177,8 @@ flowchart LR
 
 ## Interactive TUI (`karplens top`)
 
-`karplens top` provides a `lazygit`-style three-pane cockpit (**NodePools** sidebar, **Main** table with `Nodes` / `Pending` / `Drift` / `Doctor` / `Events` tabs, and a **Dossier** inspection pane with `Overview` / `Pods` / `Events` sub-tabs) plus an interactive **What-If Consolidation Savings Simulator**.
+- **3-Pane Cockpit**: **NodePools** sidebar · **Main** table (`Nodes` / `Pending` / `Drift` / `Doctor` / `Events`) · **Dossier** (`Overview` / `Pods` / `Events`).
+- **What-If Simulator**: Toggle blocker fixes (`w`) to project monthly spend savings.
 
 ### Keybindings
 
@@ -195,7 +206,7 @@ flowchart LR
 
 ## Doctor Checks (`KARP001`–`KARP011`)
 
-`karplens doctor` runs deterministic, read-only health checks and exits with status `1` if any check reports `FAIL` (ideal for CI/CD gates and scheduled cluster audits).
+- **Deterministic & CI-Ready**: Exits `1` when any check reports `FAIL`.
 
 | ID | Check | What It Detects |
 | :--- | :--- | :--- |
@@ -223,7 +234,7 @@ go install github.com/sureshkrishnan-v/karplens/cmd/karplens@latest
 
 ### GitHub Releases (Static Binaries)
 
-Download prebuilt static binaries (`linux`/`darwin`, `amd64`/`arm64`) and `checksums.txt` from [GitHub Releases](https://github.com/sureshkrishnan-v/karplens/releases):
+- **Multi-Arch**: `linux`/`darwin` (`amd64`/`arm64`) + `checksums.txt` on [GitHub Releases](https://github.com/sureshkrishnan-v/karplens/releases).
 
 ```bash
 # Example: Linux amd64
@@ -233,7 +244,7 @@ sudo mv karplens /usr/local/bin/karplens
 
 ### Krew (`kubectl karplens`)
 
-Install via Krew (manifest in [`plugins/karplens.yaml`](plugins/karplens.yaml)):
+- **Plugin Manifest**: [`plugins/karplens.yaml`](plugins/karplens.yaml)
 
 ```bash
 kubectl krew install karplens
@@ -259,21 +270,18 @@ make build
 
 ## Read-Only RBAC
 
-`karplens` never creates, patches, updates, or deletes Kubernetes objects. It only issues `get` and `list` requests against Core, `policy`, `metrics.k8s.io`, and Karpenter CRDs (`karpenter.sh`, `karpenter.k8s.aws`, `eks.amazonaws.com`, `karpenter.azure.com`).
-
-Apply the minimal read-only `ClusterRole` from [`deploy/rbac-readonly.yaml`](deploy/rbac-readonly.yaml):
+- **Permissions**: `get` and `list` only across Core, `policy`, `metrics.k8s.io`, and Karpenter CRDs (`karpenter.sh`, `karpenter.k8s.aws`, `eks.amazonaws.com`, `karpenter.azure.com`).
+- **Manifest**: [`deploy/rbac-readonly.yaml`](deploy/rbac-readonly.yaml) (includes `ClusterRole` + commented `ClusterRoleBinding`).
 
 ```bash
 kubectl apply -f deploy/rbac-readonly.yaml
 ```
 
-Then bind `ClusterRole/karplens-readonly` to your user, group, or `ServiceAccount` using the commented `ClusterRoleBinding` template in [`deploy/rbac-readonly.yaml`](deploy/rbac-readonly.yaml).
-
 ---
 
 ## Pricing Data
 
-`karplens cost` and `karplens top` ship with an embedded multi-cloud (AWS & Azure) instance pricing catalog so they work completely offline (use `--offline` to disable background cache refresh). To inspect rates or refresh the local cache from public pricing feeds:
+- **Offline-First**: Embedded AWS & Azure pricing catalog (pass `--offline` to disable background refresh).
 
 ```bash
 karplens pricing
